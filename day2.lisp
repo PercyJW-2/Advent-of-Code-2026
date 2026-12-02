@@ -37,6 +37,7 @@
     (terpri)
     (format t "~d" (calc-steps stations))
     (terpri)
-    (format t "~d" (distance-maxxing stations))))
+    (format t "~d" (distance-maxxing stations))
+    (terpri)))
 
 (main)
