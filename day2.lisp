@@ -22,11 +22,21 @@
                stations
                :initial-value (cons 0 0))))
 
+(defun distance-maxxing (stations)
+  (let ((station0 (count 0 stations))
+        (station1 (count 1 stations))
+        (station2 (count 2 stations))
+        (station3 (count 3 stations))
+        (station4 (count 4 stations))
+        (station5 (count 5 stations)))
+    (- (* 6 (+ station0 station1 station2 station3 station4 station5)) 5)))
+
 (defun main ()
   (let ((stations (get-stations "inputs/day2.txt")))
     (format t "~a" stations)
     (terpri)
     (format t "~d" (calc-steps stations))
-    (terpri)))
+    (terpri)
+    (format t "~d" (distance-maxxing stations))))
 
 (main)
