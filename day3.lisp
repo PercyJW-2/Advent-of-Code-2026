@@ -19,15 +19,6 @@
          (one-p (+ x a (- b)) (+ y b a))
          (one-p (- x b) (+ y a)))))
 
-(defun max-possible-square-size (x y field)
-  (let* ((width (length field))
-         (height (length (first field)))
-         (pos-wdh (- width x))
-         (pos-hgt (- height y)))
-    (if (< pos-wdh pos-hgt)
-        pos-wdh
-        pos-hgt)))
-
 (defun count-pos (x y field)
   (let ((limit (max (length field) (length (first field)))))
     (if (eql 1 (get-cell-val x y field))
@@ -36,16 +27,29 @@
                         count (is-square x y a b field)))
         0)))
 
+(defun count-pos-part1 (x y field)
+  (let ((limit (max (length field) (length (first field)))))
+    (if (eql 1 (get-cell-val x y field))
+        (loop for a from 1 below limit
+              count (is-square x y a 0 field))
+        0)))
+
 (defun search-squares (field)
   (loop for x from 0
         for row in field
         sum (loop for y below (length row)
                   sum (count-pos x y field))))
 
+(defun search-squares-part1 (field)
+  (loop for x from 0
+        for row in field
+        sum (loop for y below (length row)
+                  sum (count-pos-part1 x y field))))
+
 (defun main ()
   (let ((input (parse-input "inputs/day3.txt")))
     (if (some (lambda (row) (member nil row)) input)
         (format t "Invalid Input~%")
-        (format t "~d~%" (search-squares input)))))
+        (format t "~d~%~d~%" (search-squares-part1 input) (search-squares input)))))
 
 (main)
