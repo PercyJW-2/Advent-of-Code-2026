@@ -6,12 +6,18 @@
         collect (loop for c across str
               collect (position c ".#"))))
 
-(defun is-square (x y size field)
-  (= 1
-     (nth x (nth y field))
-     (nth x (nth (+ y size) field))
-     (nth (+ x size) (nth (+ y size) field))
-     (nth (+ x size) (nth y field))))
+(defun get-cell-val (x y field)
+  (when (and (>= x 0) (>= y 0))
+    (let ((row (nth x field)))
+      (when row
+        (nth y row)))))
+
+(defun is-square (x y a b field)
+  (flet ((one-p (cx cy) (eql 1 (get-cell-val cx cy field))))
+    (and (one-p x y)
+         (one-p (+ x a) (+ y b))
+         (one-p (+ x a (- b)) (+ y b a))
+         (one-p (- x b) (+ y a)))))
 
 (defun max-possible-square-size (x y field)
   (let* ((width (length field))
@@ -23,14 +29,17 @@
         pos-hgt)))
 
 (defun count-pos (x y field)
-  (if (= 1 (nth x (nth y field)))
-      (loop for i from 1 below (max-possible-square-size x y field)
-            count (is-square x y i field))
-      0))
+  (let ((limit (max (length field) (length (first field)))))
+    (if (eql 1 (get-cell-val x y field))
+        (loop for a from 1 below limit
+              sum (loop for b from 0 below limit
+                        count (is-square x y a b field)))
+        0)))
 
 (defun search-squares (field)
-  (loop for x below (length field)
-        sum (loop for y below (length (nth x field))
+  (loop for x from 0
+        for row in field
+        sum (loop for y below (length row)
                   sum (count-pos x y field))))
 
 (defun main ()
