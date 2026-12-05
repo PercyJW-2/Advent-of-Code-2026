@@ -8,31 +8,22 @@
         collect (loop for c across str
                       collect (position c "roygbv?"))))
 
-(defun expand-pattern (pattern len)
-  (let ((circ (copy-list pattern)))
-    (setf (cdr (last circ)) circ)
-    (loop repeat len collect (pop circ))))
-
-(defun compare-pat (input pattern)
-  (let ((exp-pat (expand-pattern pattern (length input))))
-    (loop for a in input
-          for b in exp-pat
-          always (or (= a 6) (= a b)))))
-
-(defun next-pattern (pattern)
-  (let ((result (reverse pattern)))
-    (loop for cell on result
-          do (if (< (car cell) 5)
-                 (progn (incf (car cell))
-                        (return-from next-pattern (nreverse result)))
-                 (setf (car cell) 0)))
-    (cons 0 (nreverse result))))
+(defun length-ok-p (vec n)
+  (let ((seen (make-array n :initial-element nil)))
+    (loop for a across vec
+          for r = 0 then (if (= (1+ r) n) 0 (1+ r))
+          always (or (= a 6)
+                     (let ((s (svref seen r)))
+                       (if s
+                           (= s a)
+                           (progn (setf (svref seen r) a) t)))))))
 
 (defun search-pattern-len (input)
-  (loop for p = '(0) then (next-pattern p)
-        when (compare-pat input p)
-          return (length p)))
-
+  (let* ((vec (coerce input 'simple-vector))
+         (len (length vec)))
+    (loop for n from 1 to (max 1 len)
+          when (length-ok-p vec n)
+            return n)))
 (defun main ()
   (let* ((inputs (read-input "inputs/day4.txt"))
          (operations (loop for input in inputs
